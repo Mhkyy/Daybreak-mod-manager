@@ -165,7 +165,7 @@ func insertCode(d []byte, x insert) (out []byte, err error) {
 		seen, pos := 0, -1
 		for i := 0; i < n; i++ {
 			q := d[at+i*32:]
-			if i32(q, 0) == x.mark.bank && i32(q, 4) == x.mark.id && i64(q, 8) == len(x.mark.args) && bytes.Equal(args[i64(q, 16):][:len(x.mark.args)], x.mark.args) {
+			if i32(q, 0) == x.mark.bank && i32(q, 4) == x.mark.id && i64(q, 8) == len(x.mark.args) && (len(x.mark.args) == 0 || bytes.Equal(args[i64(q, 16):][:len(x.mark.args)], x.mark.args)) {
 				if seen++; seen == x.nth {
 					pos = i
 				}
@@ -286,16 +286,13 @@ func patchRescue(b *build) error {
 	}
 	code = append(code, op(1000, 4, int8(1)))
 	b.events = append(b.events, event{rescueEvent, code})
-	wait := op(1001, 0, 5.0) // each script waits five seconds before its banner
+	// Only once the game itself shows its victory banner. The scripts also end without a banner when a boss
+	// dies away from this player: that path, which jumps to the label below, must not bring anyone back.
 	for _, e := range []int{90015002, 90015025, 90015407} {
-		far := op(1000, 7, int8(2), int8(0), int8(2), int8(0)) // "if it died without this player": two lines
-		b.inserts = append(b.inserts,
-			insert{e, far, 1, op(1000, 7, int8(1), int8(0), int8(2), int8(0))},
-			insert{e, far, 1, set(1)},
-			insert{e, wait, 2, set(1)})
+		b.inserts = append(b.inserts, insert{e, instr{bank: 1014}, 1, set(1)})
 	}
-	for _, e := range []int{90035013, 90045002} {
-		b.inserts = append(b.inserts, insert{e, wait, 1, set(1)})
+	for _, e := range []int{90035013, 90045002} { // no such path here: just before the kill is counted
+		b.inserts = append(b.inserts, insert{e, op(2003, 101, 1), 1, set(1)})
 	}
 	return nil
 }

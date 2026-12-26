@@ -110,6 +110,7 @@ func (a *app) open() {
 		}
 		if bk, err := a.openBook(); err == nil {
 			a.d.buildArt(bk)
+			a.d.buildSkins()
 			debug.FreeOSMemory()
 		}
 		a.gal.run(a.d, a.gameDir, a.raw)
@@ -243,7 +244,7 @@ func fail(w http.ResponseWriter, err error) {
 }
 
 func (a *app) result() map[string]any {
-	return map[string]any{"settings": a.s, "code": encodeCode(a.s, a.base), "plan": a.plan()}
+	return map[string]any{"settings": a.s, "code": encodeCode(a.s, a.base), "check": checkCode(a.s, a.base), "plan": a.plan()}
 }
 
 func (a *app) routes(token, host string) http.Handler {
@@ -267,8 +268,14 @@ func (a *app) routes(token, host string) http.Handler {
 				lang = string(b)
 			}
 		}
+		l := look{ID: "aube", Sat: 1}
+		if a.d != nil {
+			l = a.d.look()
+		}
 		words, _ := json.Marshal(english)
+		skin, _ := json.Marshal(l)
 		page := strings.Replace(indexHTML, `<html lang=""`, `<html lang="`+lang+`"`, 1)
+		page = strings.Replace(page, "/*SKIN*/null", string(skin), 1)
 		fmt.Fprint(w, strings.Replace(page, "/*EN*/''", string(words), 1))
 	})
 	m.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) {
@@ -291,8 +298,6 @@ func (a *app) routes(token, host string) http.Handler {
 			}
 		}
 		v["weak"] = a.weak
-		b, _ := os.ReadFile(a.d.data("style.txt"))
-		v["style"] = strings.TrimSpace(string(b))
 		v["daybreak"], v["defaults"] = strings.TrimSuffix(filepath.Base(a.d.me3), ".me3"), defaults()
 		reply(w, v)
 	})
@@ -411,14 +416,6 @@ func (a *app) routes(token, host string) http.Handler {
 		}
 		http.ServeFile(w, r, p)
 	})
-	m.HandleFunc("POST /api/style", func(w http.ResponseWriter, r *http.Request) {
-		var q struct{ Style string }
-		json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&q)
-		if a.d != nil && (q.Style == "classic" || q.Style == "dawn") {
-			writeFile(a.d.data("style.txt"), []byte(q.Style))
-		}
-		reply(w, true)
-	})
 	m.HandleFunc("POST /api/lang", func(w http.ResponseWriter, r *http.Request) {
 		var q struct{ Lang string }
 		json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&q)
@@ -536,6 +533,7 @@ func (a *app) routes(token, host string) http.Handler {
 	a.guideRoutes(m)
 	a.progressRoutes(m)
 	a.deepRoutes(m)
+	a.skinRoutes(m)
 	a.updateRoutes(m)
 	m.HandleFunc("GET /api/alive", func(w http.ResponseWriter, r *http.Request) {
 		a.mu.Lock()

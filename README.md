@@ -10,7 +10,8 @@ Unofficial mod manager and guide for **[Daybreak](https://www.nexusmods.com/elde
 
 - **Mods, one switch each**: give up when downed, final boss weaknesses, zone countdown, every boss on the map, your own music and more.
 - **Boss choice**: turn each of Daybreak's bosses on or off, and set the Nightlords and maps of Deep of Night.
-- **Playing together**: one code gives your friends the same settings.
+- **Playing together**: one code gives your friends the same settings, and four letters tell you if you are ready.
+- **Appearance**: seven looks, or your own picture. The backgrounds are cut from your own copy of Daybreak: none is included here.
 - **Builds**: suggestions made from the relics you own, and how to play them.
 - **Guide**: what each passive really boosts, bosses, progress, Deep of Night Depth by Depth.
 - **Saves**: copies of your Daybreak save, to restore if needed.

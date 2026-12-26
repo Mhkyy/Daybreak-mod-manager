@@ -22,7 +22,7 @@ import (
 // with the author's key: somebody else's file, or a damaged one, is refused whatever the address says.
 
 const (
-	version     = 20
+	version     = 21
 	updateFile  = "Daybreak-Mod-Manager.exe"
 	releaseFile = "version.json"
 	maxExe      = 64 << 20

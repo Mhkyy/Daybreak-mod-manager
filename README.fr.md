@@ -20,6 +20,7 @@ Windows peut afficher un avertissement au premier lancement, car le programme n'
 - Les fichiers de Daybreak et du jeu ne sont jamais modifiés.
 - Ta sauvegarde ne change que si tu le demandes, jeu fermé, après une copie.
 - Le launcher te prévient quand une nouvelle version sort et l'installe en un clic.
+- Sept apparences au choix, ou ta propre image en fond.
 - Certains mods n'ont pas encore été vérifiés en jeu : c'est écrit sous leur nom.
 
 ## Code ouvert, écrit par une IA
