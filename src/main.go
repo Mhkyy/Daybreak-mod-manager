@@ -534,6 +534,7 @@ func (a *app) routes(token, host string) http.Handler {
 	a.progressRoutes(m)
 	a.deepRoutes(m)
 	a.skinRoutes(m)
+	a.changelogRoutes(m)
 	a.updateRoutes(m)
 	m.HandleFunc("GET /api/alive", func(w http.ResponseWriter, r *http.Request) {
 		a.mu.Lock()

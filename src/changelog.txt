@@ -1,0 +1,120 @@
+## 22 2026-12-26
+- What's new: every version and what it changed, in Share, Updates. After an update, the home page shows it once.
+---
+- Nouveautés : toutes les versions et ce qu'elles ont changé, dans Partage, Mises à jour. Après une mise à jour, l'accueil le montre une fois.
+
+## 21 2026-12-26
+- Appearance: six new skins with backgrounds taken from your own copy of Daybreak, or your own picture. Your choice is kept.
+- Share: four letters tell you whether you and your friend are ready. If not, paste the code to see what differs.
+- Fixed “Revived on victory”: it only triggers when the game shows its victory banner.
+- A problem report to copy, with nothing personal in it.
+- “My relics” replaces two pages, one single music choice, and the classic style is gone.
+---
+- Apparence : six nouveaux skins, avec des fonds tirés de ta propre copie de Daybreak, ou ton image. Ton choix est gardé.
+- Partage : quatre lettres disent si ton ami et toi êtes prêts. Sinon, colle le code pour voir ce qui change.
+- « Relevés à la victoire » corrigé : il ne part que quand le jeu affiche son message de victoire.
+- Un rapport de problème à copier, sans rien de personnel.
+- « Mes reliques » remplace deux pages, un seul choix de musique, et le style classique est retiré.
+
+## 20 2026-12-26
+- English and French, with a button at the top right.
+- Open source, under the MIT license.
+---
+- Anglais et français, avec un bouton en haut à droite.
+- Code ouvert, sous licence MIT.
+
+## 19
+- New name: Daybreak Mod Manager.
+---
+- Nouveau nom : Daybreak Mod Manager.
+
+## 18
+- New mod “Abandon the expedition”: crouch and hold Interact for 3 s, all players within 20 s.
+- “How to play it” on each build: weapons to look for, passives to trigger, Nightlords to aim for or avoid.
+- Deep of Night page: what changes at each Depth and what to do.
+---
+- Nouveau mod « Abandonner l'expédition » : accroupi, maintenir Interagir 3 s, tous les joueurs en moins de 20 s.
+- « Comment le jouer » sur chaque build : armes à chercher, passifs à déclencher, Seigneurs à viser ou à éviter.
+- Page Deep of Night : ce qui change à chaque profondeur et quoi faire.
+
+## 17
+- Filter drawbacks: never, only if offset, or accepted. One button finds a relic that makes up for a drawback.
+- Click a vessel to build with it, or to see how to unlock it.
+- “Replace” searches all your compatible relics, by name or passive.
+---
+- Filtrer les malus : jamais, seulement si compensé, ou accepté. Un bouton cherche une relique qui compense un malus.
+- Clique sur un vase pour faire ton build avec, ou pour voir comment le débloquer.
+- « Remplacer » cherche dans toutes tes reliques compatibles, par nom ou par passif.
+
+## 16
+- “My current build”: starts from what you wear in the game and suggests the changes worth making.
+- What to look for, sort relics, duo build, and a progress page.
+- Your own pictures for each boss.
+---
+- « Mon build actuel » : part de ce que tu portes dans le jeu et propose les changements utiles.
+- Quoi chercher, tri des reliques, build à deux, et une page de progression.
+- Tes propres photos pour chaque boss.
+
+## 15
+- Builds page redone: pick a goal, everything is explained under each passive.
+---
+- Page Builds refaite : choisis un objectif, tout est expliqué sous chaque passif.
+
+## 12
+- Fixed a crash at the menu with “All bosses on the map”.
+---
+- Plantage au menu corrigé avec « Tous les boss sur la carte ».
+
+## 11
+- New home page and grouped pages.
+- Three small bonus mods: figures in passives, faster map and results, low grass.
+- Signed updates from GitHub.
+---
+- Nouvel accueil et pages regroupées.
+- Trois petits mods bonus : chiffres dans les passifs, carte et bilan plus rapides, herbe basse.
+- Mises à jour signées depuis GitHub.
+
+## 10
+- Passive guide: what each passive really boosts on your character, read from the files.
+---
+- Guide des passifs : ce que chaque passif renforce vraiment sur ton personnage, lu dans les fichiers.
+
+## 8
+- Add a build to the game's own presets, with a copy of your save first.
+---
+- Ajout d'un build aux presets du jeu, avec une copie de ta sauvegarde avant.
+
+## 7
+- Builds made from the relics in your save, and save copies.
+---
+- Builds faits avec les reliques de ta sauvegarde, et copies de sauvegarde.
+
+## 6
+- New mod: all bosses on the map.
+---
+- Nouveau mod : tous les boss sur la carte.
+
+## 5
+- New mods: great enemies on the map from day 1, revived on victory.
+---
+- Nouveaux mods : grands ennemis sur la carte dès le jour 1, relevés à la victoire.
+
+## 4
+- New mods: my music between bosses, boss fight time, lighter hit effects.
+---
+- Nouveaux mods : mes musiques entre les boss, durée des combats de boss, impacts allégés.
+
+## 3
+- New mod: final boss weaknesses. New interface.
+---
+- Nouveau mod : faiblesses du boss final. Nouvelle interface.
+
+## 2
+- Presets, and three mods: boss music everywhere, zone countdown, steady camera.
+---
+- Presets, et trois mods : musique de boss partout, temps restant des zones, caméra stable.
+
+## 1
+- First version: give up when downed, frozen purple segments, boss choice and share code.
+---
+- Première version : abandonner à terre, segments violets figés, choix des boss et code de partage.

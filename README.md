@@ -2,7 +2,7 @@
 
 Unofficial mod manager and guide for **[Daybreak](https://www.nexusmods.com/eldenringnightreign/mods/578)**, the [Elden Ring Nightreign](https://store.steampowered.com/app/2622380/ELDEN_RING_NIGHTREIGN/) overhaul. Windows, in English and French.
 
-**[Download the latest version](https://github.com/Mhkyy/Daybreak-mod-manager/releases/latest/download/Daybreak-Mod-Manager.exe)** | [Website](https://mhkyy.github.io/Daybreak-mod-manager/) | [Français](README.fr.md)
+**[Download the latest version](https://github.com/Mhkyy/Daybreak-mod-manager/releases/latest/download/Daybreak-Mod-Manager.exe)** | [Website](https://mhkyy.github.io/Daybreak-mod-manager/) | [Changelog](CHANGELOG.md) | [Français](README.fr.md)
 
 ![The Mods page](docs/mods.jpg)
 

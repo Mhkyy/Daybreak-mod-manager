@@ -1320,3 +1320,6 @@ Copier le rapport => Copy the report
 Rapport copié => Report copied
 Ouvrir la page des problèmes => Open the issues page
 Quand le jeu affiche le message de victoire d'un boss de la carte, les joueurs à terre se relèvent. Le jeu le fait déjà pour les boss de nuit et les Seigneurs. => When the game shows the victory banner of a map boss, downed players get up. The game already does it for night bosses and Nightlords.
+Nouveautés => What's new
+Nouveautés de la version # => What's new in version $1
+Tout voir => See all
