@@ -9,7 +9,7 @@ import (
 //
 // When everybody has fallen to a night boss, the game runs a short script (events 1180 and 1181) that shows
 // the defeat and takes the group back to the Roundtable. This mod runs the same steps on request, once every
-// player has asked for it: crouched, interact held for three seconds.
+// player has asked for it: interact and dodge (Y + B) held together for four seconds.
 
 const (
 	abandonEffect = 9977201 // what the player's script puts on when the button has been held
@@ -28,19 +28,20 @@ const (
 
 func patchAbandon(b *build) (err error) {
 	const tag = "function Update()\n"
-	b.hks, err = replaceOnce(b.hks, tag, `-- [Abandon mod] Crouched, hold the interact button for three seconds to ask to end the expedition.
-ABANDON_HOLD_MS = 3000
+	b.hks, err = replaceOnce(b.hks, tag, `-- [Abandon mod] Hold the interact and dodge buttons (Y + B) together for four seconds to ask to end the expedition.
+-- There is no crouch in Nightreign. The game's own script reads how long these two buttons are held.
+ABANDON_HOLD_MS = 4000
 ABANDON_SENT = FALSE
 
 function ExecAbandon()
     if env(IsCOMPlayer) == TRUE then
         return
     end
-    if env(GetSpEffectID, 8001) == FALSE or env(ActionDuration, ACTION_ARM_ACTION) <= 0 then
+    if env(ActionDuration, ACTION_ARM_SP_MOVE) <= 0 or env(ActionDuration, ACTION_ARM_ACTION) <= 0 then
         ABANDON_SENT = FALSE
         return
     end
-    if ABANDON_SENT == FALSE and env(ActionDuration, ACTION_ARM_ACTION) >= ABANDON_HOLD_MS then
+    if ABANDON_SENT == FALSE and env(ActionDuration, ACTION_ARM_ACTION) >= ABANDON_HOLD_MS and env(ActionDuration, ACTION_ARM_SP_MOVE) >= ABANDON_HOLD_MS then
         ABANDON_SENT = TRUE
         act(AddSpEffect, 9977201)
     end
@@ -77,7 +78,7 @@ function Update()
 	row[spPriority], row[spSave] = 0, 0
 	b.addRow("SpEffectParam", abandonEffect, row)
 	b.regChanged = true
-	for i, s := range []string{"You asked to abandon the expedition. Waiting for your ally (20 s)", "Your ally wants to abandon the expedition. Crouch and hold Interact for 3 s to agree"} {
+	for i, s := range []string{"You asked to abandon the expedition. Waiting for your ally (20 s)", "Your ally wants to abandon the expedition. Hold Y + B (Interact + Dodge) for 4 s to agree"} {
 		if err := b.addLog(abandonLog+i, abandonText+i, s); err != nil {
 			return err
 		}

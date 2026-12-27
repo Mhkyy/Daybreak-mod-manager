@@ -59,7 +59,7 @@ var mods = []modInfo{
 	{"numbers", "Bonus", "Chiffres dans les passifs", "Le nom de chaque passif de relique ou d'arme donne sa vraie valeur : « Improved Skill Attack Power (+15%) ». Les chiffres viennent des fichiers de Daybreak. Quand un passif n'en a pas de clair, son nom ne change pas.", patchNumbers},
 	{"menus", "Bonus", "Carte et bilan plus rapides", "Le zoom de la carte est deux fois plus vif, et le bilan de fin d'expédition démarre à la vitesse la plus rapide que le jeu propose déjà.", patchMenus},
 	{"grass", "Bonus", "Herbe basse", "L'herbe est deux fois moins haute, tout aussi dense, pour mieux voir les objets au sol et les petits ennemis. Rien d'autre ne change dans le décor.", patchGrass},
-	{"abandon", "Combat", "Abandonner l'expédition", "Mauvais départ ? Accroupi, maintenir Interagir 3 s. Quand vous l'avez fait tous les deux en moins de 20 s, le jeu lance sa défaite normale et vous ramène à la Table ronde, sans menu principal. En Deep of Night, ça compte comme une défaite. Inactif pendant un boss de nuit ou un Seigneur.", patchAbandon},
+	{"abandon", "Combat", "Abandonner l'expédition", "Mauvais départ ? À l'arrêt, maintenir ensemble Y et B (Triangle et Rond, ou les touches Interagir et Esquive) 4 s. Quand vous l'avez fait tous les deux en moins de 20 s, le jeu lance sa défaite normale et vous ramène à la Table ronde, sans menu principal. En Deep of Night, ça compte comme une défaite. Inactif pendant un boss de nuit ou un Seigneur.", patchAbandon},
 }
 
 var nightlords = []string{"Gladius", "Adel", "Gnoster", "Maris", "Libra", "Fulghor", "Caligo", "Heolstor", "Harmonia", "Straghess"}

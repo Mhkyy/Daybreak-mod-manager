@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 23 (2026-12-27)
+
+- Fixed “Abandon the expedition”: it asked you to crouch, which Nightreign doesn't have. Now stand still and hold Y and B together (Triangle and Circle) for 4 s.
+- To play together, everyone needs this version.
+
 ## Version 22 (2026-12-26)
 
 - What's new: every version and what it changed, in Share, Updates. After an update, the home page shows it once.
@@ -23,7 +28,7 @@
 
 ## Version 18
 
-- New mod “Abandon the expedition”: crouch and hold Interact for 3 s, all players within 20 s.
+- New mod “Abandon the expedition”: ends the run without going back to the main menu.
 - “How to play it” on each build: weapons to look for, passives to trigger, Nightlords to aim for or avoid.
 - Deep of Night page: what changes at each Depth and what to do.
 

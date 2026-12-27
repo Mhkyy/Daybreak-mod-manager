@@ -1,3 +1,10 @@
+## 23 2026-12-27
+- Fixed “Abandon the expedition”: it asked you to crouch, which Nightreign doesn't have. Now stand still and hold Y and B together (Triangle and Circle) for 4 s.
+- To play together, everyone needs this version.
+---
+- « Abandonner l'expédition » corrigé : il demandait de s'accroupir, ce qui n'existe pas dans Nightreign. Maintenant, à l'arrêt, maintiens ensemble Y et B (Triangle et Rond) 4 s.
+- Pour jouer ensemble, tout le monde doit avoir cette version.
+
 ## 22 2026-12-26
 - What's new: every version and what it changed, in Share, Updates. After an update, the home page shows it once.
 ---
@@ -29,11 +36,11 @@
 - Nouveau nom : Daybreak Mod Manager.
 
 ## 18
-- New mod “Abandon the expedition”: crouch and hold Interact for 3 s, all players within 20 s.
+- New mod “Abandon the expedition”: ends the run without going back to the main menu.
 - “How to play it” on each build: weapons to look for, passives to trigger, Nightlords to aim for or avoid.
 - Deep of Night page: what changes at each Depth and what to do.
 ---
-- Nouveau mod « Abandonner l'expédition » : accroupi, maintenir Interagir 3 s, tous les joueurs en moins de 20 s.
+- Nouveau mod « Abandonner l'expédition » : termine la partie sans repasser par le menu principal.
 - « Comment le jouer » sur chaque build : armes à chercher, passifs à déclencher, Seigneurs à viser ou à éviter.
 - Page Deep of Night : ce qui change à chaque profondeur et quoi faire.
 

@@ -247,8 +247,22 @@ func (d *daybreak) backups() (l []backup) {
 		t, _ := time.ParseInLocation("2006-01-02_150405", m[1], time.Local)
 		l = append(l, backup{e.Name(), t.Unix(), m[2], names[e.Name()], st.Size()})
 	}
-	sort.Slice(l, func(a, b int) bool { return l[a].ID > l[b].ID })
+	sort.Slice(l, func(a, b int) bool {
+		if l[a].When != l[b].When {
+			return l[a].When > l[b].When
+		}
+		return copyRank(l[a].ID) > copyRank(l[b].ID)
+	})
 	return
+}
+
+// copyRank is the number given to copies made within the same second: "date-3_auto" is the third.
+func copyRank(id string) int {
+	n := 1
+	if len(id) > 17 {
+		fmt.Sscanf(id[17:], "-%d_", &n)
+	}
+	return n
 }
 
 // addBackup copies the save. An automatic copy is skipped when the newest one is identical.
@@ -272,11 +286,16 @@ func (d *daybreak) addBackup(kind, name string) (id string, err error) {
 	}
 	now := time.Now().Format("2006-01-02_150405")
 	id = now + "_" + kind + filepath.Ext(p)
-	for i := 2; ; i++ {
-		if _, err := os.Stat(d.data("sauvegardes", id)); err != nil {
-			break
+	// Several copies within one second are numbered. A number freed by the clean-up below is never
+	// taken again: the newest copy would pass for an old one.
+	last := 0
+	for _, x := range l {
+		if strings.HasPrefix(x.ID, now) {
+			last = max(last, copyRank(x.ID))
 		}
-		id = fmt.Sprintf("%s-%d_%s%s", now, i, kind, filepath.Ext(p))
+	}
+	if last > 0 {
+		id = fmt.Sprintf("%s-%d_%s%s", now, last+1, kind, filepath.Ext(p))
 	}
 	if err := writeFile(d.data("sauvegardes", id), b); err != nil {
 		return "", err
