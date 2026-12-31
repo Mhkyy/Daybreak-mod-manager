@@ -37,3 +37,6 @@ func openURL(u string) { fmt.Println("browser", u) }
 func saveRoot() string { return os.Getenv("APPDATA") }
 
 func restart(exe string) { fmt.Println("restart", exe) }
+
+func startPosture(data string) { fmt.Println("posture", data) }
+func runPosture(data string)   {}

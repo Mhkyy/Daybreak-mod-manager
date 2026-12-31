@@ -1,3 +1,8 @@
+## 27 2026-12-31
+- New: boss posture bar, a thin white bar right under the boss's health bar. It fills up as you damage its stance. Turn it on in Mods; each player chooses for themselves. Position and thickness can be adjusted.
+---
+- Nouveau : barre de posture des boss, une fine barre blanche collée sous la barre de vie. Elle se remplit quand tu abîmes sa posture. Elle s'active dans Mods, et chaque joueur choisit pour lui. Position et épaisseur réglables.
+
 ## 26 2026-12-31
 - Mods: what is on comes first, with views for on, off, and not yet confirmed in game.
 - Bosses: a star marks the fights added by Daybreak, 119 out of 201. You can also show only those, or only the base game's.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 27 (2026-12-31)
+
+- New: boss posture bar, a thin white bar right under the boss's health bar. It fills up as you damage its stance. Turn it on in Mods; each player chooses for themselves. Position and thickness can be adjusted.
+
 ## Version 26 (2026-12-31)
 
 - Mods: what is on comes first, with views for on, off, and not yet confirmed in game.

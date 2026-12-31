@@ -1345,3 +1345,10 @@ Le cratère de lave. Une ancienne forge, tout près, rend une arme légendaire. 
 La forêt envahie par la putréfaction écarlate. Une faveur cachée dans une tour en protège. => The forest overrun by scarlet rot. A favor hidden in a tower protects from it.
 Le gouffre aux cristaux géants, dont la malédiction ronge les PV. Carte du DLC The Forsaken Hollows. => The cavern of giant crystals, whose curse eats away HP. Map from The Forsaken Hollows DLC.
 Noklateo, la cité perdue, pleine de morts-vivants. On peut y dupliquer une arme. => Noklateo, the lost city, full of undead. You can duplicate a weapon there.
+Barre de posture des boss => Boss posture bar
+Chacun chez soi => Yours only
+Une fine barre blanche, collée sous la barre de vie du boss. Elle se remplit quand tu abîmes sa posture : pleine, le boss tombe. Elle ne change rien au jeu et n'est pas dans le code de partage. Le jeu doit être en fenêtré sans bordure ou en fenêtré. => A thin white bar right under the boss's health bar. It fills up as you damage its stance: when it is full, the boss goes down. It changes nothing in the game and is not in the share code. The game must be in borderless or windowed mode.
+Position => Position
+Épaisseur => Thickness
+Remettre à zéro => Reset
+Se règle aussi pendant une partie : la barre bouge au bout d'une seconde. => You can adjust it during a run too: the bar moves within a second.

@@ -297,6 +297,7 @@ func (a *app) routes(token, host string) http.Handler {
 			}
 		}
 		v["darkOwn"], v["darkGame"] = own, gameDark
+		v["posture"] = a.postureView()
 		v["presets"], v["shots"] = a.presetView(), a.shots()
 		v["damage"], v["ailments"] = damageKinds, ailmentKinds
 		if a.weak == nil {
@@ -508,7 +509,9 @@ func (a *app) routes(token, host string) http.Handler {
 		}
 		p, err := a.d.write(a.s, a.raw, a.archiveFile)
 		if err == nil && r.URL.Query().Get("dry") == "" {
-			err = shellOpen(p)
+			if err = shellOpen(p); err == nil && readPosture(a.d.data()).On {
+				startPosture(a.d.data())
+			}
 		}
 		if err != nil {
 			fail(w, err)
@@ -536,6 +539,7 @@ func (a *app) routes(token, host string) http.Handler {
 	})
 	// The page keeps this stream open; when the window is closed the launcher stops too.
 	a.musicRoutes(m)
+	a.postureRoutes(m)
 	a.buildRoutes(m)
 	a.guideRoutes(m)
 	a.progressRoutes(m)
@@ -578,6 +582,10 @@ func (a *app) routes(token, host string) http.Handler {
 }
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "--posture" { // the bar drawn above the game, not the launcher
+		runPosture(os.Args[2])
+		return
+	}
 	a := &app{lastSeen: time.Now().Add(60 * time.Second)}
 	a.load()
 	go a.look()
