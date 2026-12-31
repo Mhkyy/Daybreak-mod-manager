@@ -290,6 +290,13 @@ func (a *app) routes(token, host string) http.Handler {
 		_, noPhoto := os.Stat(a.d.data("photos.txt"))
 		v["photo"] = noPhoto == nil
 		v["mods"], v["catalog"], v["lords"], v["worlds"] = mods, catalog, nightlords, worlds
+		own := []int{} // Daybreak's own Everdark chances, by depth
+		if b, err := os.ReadFile(filepath.Join(a.d.root, "tools", "ChanceSetter.ini")); err == nil {
+			for d := 1; d <= 5; d++ {
+				own = append(own, int(iniGet(string(b), fmt.Sprintf("everdarkChances.depth%d", d), "Gladius")))
+			}
+		}
+		v["darkOwn"], v["darkGame"] = own, gameDark
 		v["presets"], v["shots"] = a.presetView(), a.shots()
 		v["damage"], v["ailments"] = damageKinds, ailmentKinds
 		if a.weak == nil {

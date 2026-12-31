@@ -70,8 +70,14 @@ type settings struct {
 	Off    []int  `json:"off"`    // catalog ids switched off
 	Lords  []int  `json:"lords"`  // nightlords switched off
 	Worlds []int  `json:"worlds"` // maps switched off
-	Dark   int    `json:"dark"`   // Everdark chance, -1 = Daybreak's own
+	Dark   int    `json:"dark"`   // Everdark chance, -1 = Daybreak's own, darkGame = the game's own
 }
+
+// darkGame asks for the chances of the game without Daybreak: NightBossMenuParam of the game's own
+// regulation.bin, share of the Everdark row of each Nightlord at depths 1 to 5 (checked in the tests).
+const darkGame = 101
+
+var gameDark = [5]int{0, 20, 35, 50, 50}
 
 func defaults() settings {
 	return settings{Mods: []bool{true, true}, Off: []int{}, Lords: []int{}, Worlds: []int{}, Dark: -1}
@@ -100,7 +106,7 @@ func (s settings) clean() settings {
 	if len(s.Worlds) == len(worlds) {
 		s.Worlds = []int{}
 	}
-	if s.Dark < 0 || s.Dark > 100 {
+	if s.Dark < 0 || s.Dark > darkGame {
 		s.Dark = -1
 	}
 	return s
@@ -563,10 +569,13 @@ func chanceINI(text string, s settings) (string, error) {
 	if s.Dark >= 0 {
 		set("everdarkChances", map[string]string{"enabled": "true"})
 		for d := 1; d <= 5; d++ {
-			v := map[string]string{}
+			v, chance := map[string]string{}, s.Dark
+			if chance == darkGame {
+				chance = gameDark[d-1]
+			}
 			for _, n := range nightlords {
 				if n != "Heolstor" && n != "Straghess" {
-					v[n] = strconv.Itoa(s.Dark)
+					v[n] = strconv.Itoa(chance)
 				}
 			}
 			set(fmt.Sprintf("everdarkChances.depth%d", d), v)

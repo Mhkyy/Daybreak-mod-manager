@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 24 (2026-12-31)
+
+- Nightlords and maps: new choice for the Everdark chance, the base game's (0, 20, 35, 50 and 50% from Depth 1 to 5). Daybreak starts at 25% in Depth 1.
+- To play together, everyone needs this version.
+
 ## Version 23 (2026-12-27)
 
 - Fixed “Abandon the expedition”: it asked you to crouch, which Nightreign doesn't have. Now stand still and hold Y and B together (Triangle and Circle) for 4 s.

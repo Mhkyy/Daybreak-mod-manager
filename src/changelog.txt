@@ -1,3 +1,10 @@
+## 24 2026-12-31
+- Nightlords and maps: new choice for the Everdark chance, the base game's (0, 20, 35, 50 and 50% from Depth 1 to 5). Daybreak starts at 25% in Depth 1.
+- To play together, everyone needs this version.
+---
+- Seigneurs et cartes : nouveau choix pour la chance d'Everdark, celle du jeu de base (0, 20, 35, 50 et 50 % de la profondeur 1 à 5). Daybreak commence à 25 % en profondeur 1.
+- Pour jouer ensemble, tout le monde doit avoir cette version.
+
 ## 23 2026-12-27
 - Fixed “Abandon the expedition”: it asked you to crouch, which Nightreign doesn't have. Now stand still and hold Y and B together (Triangle and Circle) for 4 s.
 - To play together, everyone needs this version.

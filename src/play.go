@@ -536,6 +536,9 @@ func (a *app) deepNight() (out []depthView, err error) {
 		v.Everday = int(iniGet(ini, fmt.Sprintf("everdarkChances.depth%d", d+1), "Gladius"))
 		if a.s.Dark >= 0 {
 			v.Everday = a.s.Dark
+			if a.s.Dark == darkGame {
+				v.Everday = gameDark[d]
+			}
 		}
 		out = append(out, v)
 	}

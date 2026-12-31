@@ -2,9 +2,11 @@ package main
 
 import (
 	"bytes"
+	"encoding/binary"
 	"fmt"
 	"math/rand"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -18,7 +20,7 @@ func TestCode(t *testing.T) {
 		for i := 0; i < rand.Intn(9); i++ {
 			s.Lords = append(s.Lords, rand.Intn(10))
 		}
-		s.Dark = rand.Intn(102) - 1
+		s.Dark = rand.Intn(103) - 1
 		s.Worlds = []int{rand.Intn(6)}
 		s = s.clean()
 		c := encodeCode(s, 4242)
@@ -168,5 +170,64 @@ func TestMapChoice(t *testing.T) {
 		if b.smallIcons != c.small || (len(b.events) == 1) != c.event || (len(b.inserts) == 1) != c.all {
 			t.Error(c, b.smallIcons, len(b.events), len(b.inserts))
 		}
+	}
+}
+
+// The base game's Everdark chances come from its own table and reach ChanceSetter's file.
+func TestGameDark(t *testing.T) {
+	b, err := os.ReadFile(os.Getenv("TEST_GAME") + "/regulation.bin")
+	if err != nil {
+		t.Skip("no game here")
+	}
+	raw, err := decryptReg(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, err := openReg(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := reg.param("NightBossMenuParam")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := map[int32]int{}
+	for i, id := range p.ids {
+		at[id] = p.offs[i]
+	}
+	n := 0
+	for id := int32(0); id < 9; id++ {
+		dark, ok := at[id+10]
+		if !ok {
+			continue
+		}
+		n++
+		for d := 0; d < 5; d++ {
+			w := func(o int) int { return int(binary.LittleEndian.Uint16(p.b[o+50+2*d:])) }
+			if got := 100 * w(dark) / (w(dark) + w(at[id])); got != gameDark[d] {
+				t.Error(id, d+1, got)
+			}
+		}
+	}
+	if n != 8 {
+		t.Error("Everdark rows", n)
+	}
+	ini, _ := os.ReadFile(U + "tools/ChanceSetter.ini")
+	s := defaults()
+	s.Dark = darkGame
+	tx, err := chanceINI(string(ini), s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for d := 0; d < 5; d++ {
+		if got := int(iniGet(tx, fmt.Sprintf("everdarkChances.depth%d", d+1), "Harmonia")); got != gameDark[d] {
+			t.Error("ini", d+1, got)
+		}
+	}
+	if strings.Count(tx, "\n") != strings.Count(string(ini), "\n") {
+		t.Error("lines changed")
+	}
+	if back, _, err := decodeCode(encodeCode(s, 1)); err != nil || back.Dark != darkGame {
+		t.Error("code", back.Dark, err)
 	}
 }
