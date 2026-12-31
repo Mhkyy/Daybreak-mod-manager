@@ -509,7 +509,7 @@ func (a *app) routes(token, host string) http.Handler {
 		}
 		p, err := a.d.write(a.s, a.raw, a.archiveFile)
 		if err == nil && r.URL.Query().Get("dry") == "" {
-			if err = shellOpen(p); err == nil && readPosture(a.d.data()).On {
+			if err = shellOpen(p); err == nil && (readPosture(a.d.data()).On || readPosture(a.d.data()).Star) {
 				startPosture(a.d.data())
 			}
 		}

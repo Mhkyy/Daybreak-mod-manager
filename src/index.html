@@ -346,8 +346,9 @@ function musicPick(){const o=S.settings.mods,v=o[mi('own')]?2:o[mi('music')]?1:0
 let MF='';
 const MFS=[['','Tous'],['on','Activés'],['off','Non activés'],['nt','Pas confirmés en jeu']];
 function posture(){const p=S.posture||{};return `<div class="mod pick pos"><label class="posh"><span><b>Barre de posture des boss</b><i class="mtag">Chacun chez soi</i><small>Une fine barre blanche, collée sous la barre de vie du boss. Elle se remplit quand tu abîmes sa posture : pleine, le boss tombe. Elle ne change rien au jeu et n'est pas dans le code de partage. Le jeu doit être en fenêtré sans bordure ou en fenêtré.</small><small class="nt">Pas encore confirmé en jeu</small></span><input type="checkbox" class="sw" id="po" ${p.on?'checked':''}></label>${p.on?`<div class="posr"><label>Position<input type="range" id="py" min="-20" max="20" step="0.5" value="${p.y}"></label><label>Épaisseur<input type="range" id="ph2" min="2" max="12" step="0.5" value="${p.height}"></label><button type="button" class="btn" id="pr">Remettre à zéro</button></div><small class="half">Se règle aussi pendant une partie : la barre bouge au bout d'une seconde.</small>`:''}</div>`}
+function starCard(){return `<label class="mod"><span><b>Étoile sur les boss de Daybreak</b><i class="mtag">Chacun chez soi</i><small>En jeu, une petite étoile dorée à côté du nom d'un boss veut dire que Daybreak a ajouté ce combat. Sans étoile, il vient du jeu de base.</small><small class="nt">Pas encore confirmé en jeu</small></span><input type="checkbox" class="sw" id="pst" ${S.posture.star?'checked':''}></label>`}
 function modList(){const o=S.settings.mods,ok=id=>S.tested.includes(id),nt='<small class="nt">Pas encore confirmé en jeu</small>',tag=g=>g==='Bonus'?'<i class="mtag">Bonus</i>':'';
- return[...(S.posture?[{on:S.posture.on,nt:true,html:posture()}]:[]),...S.mods.map((m,i)=>{if(m.id==='allbosses'||m.id==='own')return null;
+ return[...(S.posture?[{on:S.posture.on,nt:true,html:posture()},{on:S.posture.star,nt:true,html:starCard()}]:[]),...S.mods.map((m,i)=>{if(m.id==='allbosses'||m.id==='own')return null;
   if(m.id==='music'){const own=o[mi('own')];return{on:o[i]||own,nt:!ok('own'),html:musicPick()}}
   if(m.id==='reveal')return{on:o[i]||o[mi('allbosses')],nt:!ok('reveal')||!ok('allbosses'),html:mapPick()};
   return{on:o[i],nt:!ok(m.id),html:`<label class="mod"><span><b>${esc(m.name)}</b>${tag(m.group)}<small>${esc(m.desc)}</small>${ok(m.id)?'':nt}</span><input type="checkbox" class="sw" data-m="${i}" ${o[i]?'checked':''}></label>`}})].filter(Boolean)}
@@ -361,6 +362,7 @@ function pMods(){const l=modList(),on=l.filter(x=>x.on),off=l.filter(x=>!x.on),n
  const again=()=>{const f=document.activeElement,k=f&&(f.id?'#'+f.id:f.dataset.m!==undefined?`[data-m="${f.dataset.m}"]`:f.name?`[name=${f.name}][value="${f.value}"]`:f.dataset.mf!==undefined?`[data-mf="${f.dataset.mf}"]`:''),t=main.scrollTop;pMods();main.scrollTop=t;const e=k&&main.querySelector(k);if(e)e.focus({preventScroll:true})},
  put=v=>{Object.entries(v).forEach(([id,x])=>S.settings.mods[mi(id)]=x);save();foot();again()};
  const pos=async(v,redraw)=>{try{S.posture=await api('posture',v)}catch(e){msg=e.message;foot()}if(redraw)again()};
+ if($('#pst'))$('#pst').onchange=e=>pos({star:e.target.checked},true);
  if($('#po'))$('#po').onchange=e=>pos({on:e.target.checked},true);
  if($('#py')){$('#py').onchange=e=>pos({y:+e.target.value});$('#ph2').onchange=e=>pos({height:+e.target.value});$('#pr').onclick=()=>pos({y:0,height:4},true)}
  main.querySelectorAll('[data-mf]').forEach(c=>c.onclick=()=>{MF=c.dataset.mf;again()});

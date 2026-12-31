@@ -113,6 +113,7 @@ type overlay struct {
 	at           rect
 	visible      bool
 	raise        bool // put it back above the game
+	star         bool // the star, not the bar
 	drawn        [2]float64
 }
 
@@ -158,7 +159,11 @@ func (o *overlay) draw(at rect, fill, flash float64) {
 	}
 	if now := [2]float64{fill, flash}; now != o.drawn || at != o.at {
 		o.at, o.drawn = at, now
-		paintBar(o.pix, at.w, at.h, fill, flash)
+		if o.star {
+			paintStar(o.pix, at.w)
+		} else {
+			paintBar(o.pix, at.w, at.h, fill, flash)
+		}
 		pos, size, zero := point{int32(at.x), int32(at.y)}, point{int32(at.w), int32(at.h)}, point{}
 		blend := [4]byte{0, 0, 255, 1}
 		user32.NewProc("UpdateLayeredWindow").Call(o.wnd, 0, uintptr(unsafe.Pointer(&pos)), uintptr(unsafe.Pointer(&size)), o.dc,
@@ -203,10 +208,11 @@ func runPosture(data string) {
 		if pid, base, exe = gameProcess(); pid != 0 {
 			break
 		}
-		if time.Now().After(end) || !readPosture(data).On {
+		if p := readPosture(data); time.Now().After(end) || !p.On && !p.Star {
 			return
 		}
 	}
+	loadStarFights()
 	b, err := os.ReadFile(exe)
 	if err != nil {
 		say("jeu illisible")
@@ -235,9 +241,16 @@ func runPosture(data string) {
 		return ok != 0 && int(n) == len(to)
 	})
 	say("prête")
-	var bars [feBarCount]*overlay
+	var bars, stars [feBarCount]*overlay
 	for i := range bars {
-		bars[i] = newOverlay()
+		bars[i], stars[i] = newOverlay(), newOverlay()
+		stars[i].star = true
+	}
+	var whose [feBarCount]struct {
+		name  int32
+		first uint64
+		sure  bool
+		added bool
 	}
 	var view [feBarCount]barView
 	known, retry := map[uint64]uint64{}, map[uint64]time.Time{}
@@ -258,18 +271,19 @@ func runPosture(data string) {
 		dt := min(.2, now.Sub(last).Seconds())
 		last = now
 		if now.Sub(setAt) > time.Second {
-			if set, setAt = readPosture(data), now; !set.On {
+			if set, setAt = readPosture(data), now; !set.On && !set.Star {
 				return
 			}
-			for _, o := range bars { // stay above the game after a switch of window
-				o.raise = true
+			for i := range bars { // stay above the game after a switch of window
+				bars[i].raise, stars[i].raise = true, true
 			}
 		}
 		game, front := gameWindow(pid)
 		slots := mem.bossBars(base + at.fe)
-		for i, hs := range slots {
+		for i, bar := range slots {
 			fill, show := 0.0, false
-			for _, id := range hs { // several bodies for one bar: the one closest to breaking
+			var chrs []uint64
+			for _, id := range bar.who { // several bodies for one bar: the one closest to breaking
 				if known[id] == 0 && now.After(retry[id]) {
 					known[id], retry[id] = mem.character(base+at.chr, id), now.Add(500*time.Millisecond)
 				}
@@ -278,11 +292,26 @@ func runPosture(data string) {
 					delete(known, id)
 					continue
 				}
+				chrs = append(chrs, known[id])
 				if v, yes := s.fill(); yes {
 					fill, show = max(fill, v), true
 				}
 			}
-			if !show {
+			w := &whose[i]
+			if len(chrs) == 0 {
+				w.sure = false
+				stars[i].hide()
+			} else {
+				if !w.sure || w.name != bar.name || w.first != bar.who[0] {
+					w.name, w.first, w.sure, w.added = bar.name, bar.who[0], true, mem.added(bar.name, chrs)
+				}
+				if set.Star && w.added && front {
+					stars[i].draw(starRect(game, i, set), 0, 0)
+				} else {
+					stars[i].hide()
+				}
+			}
+			if !show || !set.On {
 				view[i] = barView{}
 				bars[i].hide()
 				continue

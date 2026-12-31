@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 28 (2026-12-31)
+
+- New: in game, a small gold star next to the name of the bosses added by Daybreak. Turn it on in Mods; each player chooses for themselves.
+
 ## Version 27 (2026-12-31)
 
 - New: boss posture bar, a thin white bar right under the boss's health bar. It fills up as you damage its stance. Turn it on in Mods; each player chooses for themselves. Position and thickness can be adjusted.

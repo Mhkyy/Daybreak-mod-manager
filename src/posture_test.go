@@ -45,7 +45,7 @@ func TestPosture(t *testing.T) {
 	f := &fakeGame{make([]byte, 1<<19)}
 	m := memory(f.read)
 	const feP, chrP, fe, man, set, list, chr, bag, stat, sa, vec = 0x10100, 0x10108, 0x11000, 0x21000, 0x40000, 0x41000, 0x50000, 0x51000, 0x52000, 0x53000, 0x54000
-	if b := m.bossBars(feP); len(b[0]) != 0 {
+	if b := m.bossBars(feP); len(b[0].who) != 0 {
 		t.Fatal("no game yet")
 	}
 	f.p(feP, fe)
@@ -53,7 +53,7 @@ func TestPosture(t *testing.T) {
 	for i := uint64(0); i < 3; i++ {
 		f.i(fe+feBars+i*feBarSize, -1)
 	}
-	if b := m.bossBars(feP); len(b[0])+len(b[1])+len(b[2]) != 0 {
+	if b := m.bossBars(feP); len(b[0].who)+len(b[1].who)+len(b[2].who) != 0 {
 		t.Fatal("empty bars")
 	}
 	const h = uint64(0xFFFFFFFF_12300007)
@@ -61,7 +61,7 @@ func TestPosture(t *testing.T) {
 	f.p(fe+feBars+feBarSize+0x10, vec)
 	f.p(fe+feBars+feBarSize+0x18, vec+8)
 	f.p(vec, h)
-	if b := m.bossBars(feP); len(b[0]) != 0 || len(b[1]) != 1 || b[1][0] != h {
+	if b := m.bossBars(feP); len(b[0].who) != 0 || len(b[1].who) != 1 || b[1].who[0] != h || b[1].name != 904750000 {
 		t.Fatal(b)
 	}
 	if m.character(chrP, h) != 0 {
@@ -110,6 +110,39 @@ func TestPosture(t *testing.T) {
 	f.p(chr+8, 1)
 	if _, ok = m.stance(chr, h); ok {
 		t.Error("someone else took the place")
+	}
+}
+
+func TestStar(t *testing.T) {
+	loadStarFights()
+	for _, b := range catalog { // no enemy in both an old and a new fight
+		for _, p := range b.Port {
+			if id, ok := p[1].(float64); ok && starFights[uint32(id)] != b.Added {
+				t.Error("both", b.Name, id)
+			}
+		}
+	}
+	f := &fakeGame{make([]byte, 1<<16)}
+	m := memory(f.read)
+	const c = 0x11000
+	for _, x := range []struct {
+		name, npc int32
+		want      bool
+	}{
+		{903560000, 35600075, true},  // Godskin Apostle, field boss of Daybreak
+		{903560000, 35600020, false}, // the same name in the game's own prison
+		{903400301, 0, true},         // Frenzied Duelist, from its name alone
+		{903560000, 0, false},        // not sure: no star
+		{907900000, 0, false},        // Nameless King
+	} {
+		f.i(c+0x60, x.npc)
+		if got := m.added(x.name, []uint64{c}); got != x.want {
+			t.Error(x, got)
+		}
+	}
+	r := starRect(rect{0, 0, 2560, 1440}, 0, postureSet{})
+	if r.x+r.w > 612 || r.x < 575 || r.w != 24 || r.y < 1100 || r.y+r.h > 1135 {
+		t.Error(r)
 	}
 }
 

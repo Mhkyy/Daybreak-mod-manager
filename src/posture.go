@@ -21,6 +21,7 @@ import (
 
 type postureSet struct {
 	On     bool    `json:"on"`
+	Star   bool    `json:"star"`   // a star by the name of the bosses added by Daybreak
 	Y      float64 `json:"y"`      // moved down, in thousandths of the height of the picture
 	Height float64 `json:"height"` // thickness, same unit
 }
@@ -132,7 +133,7 @@ const (
 )
 
 // bossBars gives, for each of the three health bars, the characters it stands for.
-func (m memory) bossBars(feMan uint64) (out [feBarCount][]uint64) {
+func (m memory) bossBars(feMan uint64) (out [feBarCount]bossBar) {
 	fe := m.ptr(feMan)
 	if fe == 0 {
 		return
@@ -153,7 +154,7 @@ func (m memory) bossBars(feMan uint64) (out [feBarCount][]uint64) {
 		}
 		for ; len(h) >= 8; h = h[8:] {
 			if v := le.Uint64(h); uint32(v) != 0xFFFFFFFF && v != 0 {
-				out[i] = append(out[i], v)
+				out[i].name, out[i].who = int32(le.Uint32(x)), append(out[i].who, v)
 			}
 		}
 	}
@@ -211,6 +212,12 @@ func (m memory) character(chrMan, handle uint64) uint64 {
 	return 0
 }
 
+// bossBar is one health bar of the game: the name on it and who it stands for.
+type bossBar struct {
+	name int32
+	who  []uint64
+}
+
 type stance struct {
 	Left, Max float32
 	Alive     bool
@@ -259,6 +266,96 @@ func barRect(game rect, i int, p postureSet) rect {
 	left, right := x0+.2407*float64(w), x0+.761*float64(w)
 	top := y0 + float64(h)*(.8024-float64(i)*60/1080+p.Y/1000)
 	return rect{int(math.Round(left)), int(math.Round(top)), int(math.Round(right - left)), max(3, int(math.Round(float64(h)*p.Height/1000)))}
+}
+
+// starRect is the star, just left of the name of the boss.
+func starRect(game rect, i int, p postureSet) rect {
+	b := barRect(game, i, postureSet{Y: 0, Height: 4})
+	h := float64(b.w) / .5203 * 9 / 16 // height of the 16:9 picture
+	s := int(math.Round(h * .0165))
+	return rect{b.x - s - int(math.Round(h*.0045)), int(math.Round(float64(b.y) - h*.0252 - float64(s)/2)), s, s}
+}
+
+// paintStar draws a five-pointed gold star with a thin dark edge, so that it shows on any background.
+func paintStar(pix []byte, s int) {
+	inside := func(x, y, r float64) bool { // r: outer radius
+		a := math.Mod(math.Atan2(x, -y)+2*math.Pi, 2*math.Pi/5) - math.Pi/5
+		// the edge goes from the tip (radius r) to the inner corner (radius .4 r)
+		px, py := math.Hypot(x, y)*math.Cos(math.Abs(a)), math.Hypot(x, y)*math.Sin(math.Abs(a))
+		ix, tx, ty := .4*r, r*math.Cos(math.Pi/5), r*math.Sin(math.Pi/5)
+		return (tx-ix)*(py-0)-(ty-0)*(px-ix) >= 0
+	}
+	c := float64(s) / 2
+	const n = 4
+	for y := 0; y < s; y++ {
+		for x := 0; x < s; x++ {
+			var in, edge float64
+			for k := 0; k < n*n; k++ {
+				u, v := float64(x)+(float64(k%n)+.5)/n-c, float64(y)+(float64(k/n)+.5)/n-c*1.05
+				if inside(u, v, c*.86) {
+					in++
+				} else if inside(u, v, c*1.08) {
+					edge++
+				}
+			}
+			in, edge = in/(n*n), edge/(n*n)*.7
+			o := (y*s + x) * 4
+			pix[o], pix[o+1], pix[o+2] = byte(in*122+.5), byte(in*200+.5), byte(in*238+.5)
+			pix[o+3] = byte(min(1, in+edge)*255 + .5)
+		}
+	}
+}
+
+// ---- whose fight it is -------------------------------------------------------------
+
+// starNames are the names Daybreak only shows for fights it added. A few names are used for both an old and a
+// new fight (Godskin Apostle, Elder Lion...): they are not here, and the enemy itself decides.
+var starNames = map[int32]bool{}
+
+// starFights tells apart the enemies of the fights Daybreak added (true) and of the game's own (false).
+var starFights = map[uint32]bool{}
+
+func init() {
+	for _, id := range []int32{
+		902500300, 903050500, 903050501, 903050502, 903050503, 903050504, 903050505, 903050900, 903181400, 903251601,
+		903400301, 903400302, 903460600, 903800600, 903800710, 903800800, 904130720, 904130730, 904130740, 904260307,
+		904290310, 904470003, 904501600, 904502600, 904503600, 904503700, 904510601, 904510603, 904580600, 904580620,
+		904601000, 904630310, 904630320, 904640100, 904680320, 904770000, 904811000, 904956000, 904957000, 904959000,
+		904960000, 904964000, 904967000, 904968000, 904972000, 904973000, 904974000, 904975000, 904975001, 904976000,
+		904978000, 904979000, 904979200, 904979300, 905040000, 905250600, 905250601, 905250610, 905312000, 905320000,
+		905860000, 907100301, 912000060, 902500312, 902500313, 902500314, 903550542, 903700302, 903800700, 903800701,
+		903800702, 903800711, 903800712, 904770002, 904770003, 904969000, 904969010, 904970000, 904971000, 905081001,
+		905320001,
+	} {
+		starNames[id] = true
+	}
+}
+
+func loadStarFights() {
+	for _, b := range catalog {
+		for _, p := range b.Port {
+			if id, ok := p[1].(float64); ok {
+				starFights[uint32(id)] = b.Added
+			}
+		}
+	}
+}
+
+// added tells whether a health bar belongs to a fight added by Daybreak. The sheet number of an enemy is
+// unique, so it is looked for at the start of its data rather than at one exact place.
+func (m memory) added(name int32, chrs []uint64) bool {
+	var b [0x200]byte
+	for _, c := range chrs {
+		if c == 0 || !m(c, b[:]) {
+			continue
+		}
+		for o := 0x10; o < len(b); o += 4 {
+			if yes, ok := starFights[le.Uint32(b[o:])]; ok {
+				return yes
+			}
+		}
+	}
+	return starNames[name]
 }
 
 // paintBar fills a picture (blue, green, red, alpha, already multiplied) with the bar.
@@ -316,7 +413,7 @@ func (a *app) postureRoutes(m *http.ServeMux) {
 			fail(w, err)
 			return
 		}
-		if p.On && gameRunning() {
+		if (p.On || p.Star) && gameRunning() {
 			startPosture(a.d.data())
 		}
 		reply(w, a.postureView())
@@ -326,5 +423,5 @@ func (a *app) postureRoutes(m *http.ServeMux) {
 func (a *app) postureView() map[string]any {
 	p := readPosture(a.d.data())
 	b, _ := os.ReadFile(a.d.data("posture.txt")) // what the bar said last time
-	return map[string]any{"on": p.On, "y": p.Y, "height": p.Height, "said": string(b)}
+	return map[string]any{"on": p.On, "star": p.Star, "y": p.Y, "height": p.Height, "said": string(b)}
 }
