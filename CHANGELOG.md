@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 25 (2026-12-31)
+
+- Fixed: after opening Nightlords and maps, the other pages no longer opened.
+
 ## Version 24 (2026-12-31)
 
 - Nightlords and maps: new choice for the Everdark chance, the base game's (0, 20, 35, 50 and 50% from Depth 1 to 5). Daybreak starts at 25% in Depth 1.
