@@ -27,6 +27,7 @@ type boss struct {
 	Sites [][2]int `json:"sites"`
 	Port  [][2]any `json:"port"`
 	Note  string   `json:"note"`
+	Added bool     `json:"added,omitempty"` // a fight the base game does not have (checked in the tests)
 }
 
 var catalog []boss

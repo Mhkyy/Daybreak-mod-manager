@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 26 (2026-12-31)
+
+- Mods: what is on comes first, with views for on, off, and not yet confirmed in game.
+- Bosses: a star marks the fights added by Daybreak, 119 out of 201. You can also show only those, or only the base game's.
+- Nightlords and maps: each map has an icon and a short explanation.
+
 ## Version 25 (2026-12-31)
 
 - Fixed: after opening Nightlords and maps, the other pages no longer opened.
