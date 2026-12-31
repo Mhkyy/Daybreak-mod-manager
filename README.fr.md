@@ -18,6 +18,7 @@ Windows peut afficher un avertissement au premier lancement, car le programme n'
 
 - Pour jouer ensemble, il faut la même version du launcher, la même version de Daybreak et le même code.
 - Les fichiers de Daybreak et du jeu ne sont jamais modifiés.
+- La caméra en direct, facultative, change des valeurs dans la mémoire du jeu en cours seulement : fermer le jeu annule tout.
 - Ta sauvegarde ne change que si tu le demandes, jeu fermé, après une copie.
 - Le launcher te prévient quand une nouvelle version sort et l'installe en un clic.
 - Sept apparences au choix, ou ta propre image en fond.

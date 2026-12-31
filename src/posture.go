@@ -3,7 +3,7 @@ package main
 // The posture bar: a thin white bar right under the health bar of the bosses. It fills up as their
 // stance is damaged and is full when they break. The game has the value but never shows it.
 //
-// Nothing is added to the game and nothing is written in it: a second copy of this program, started
+// Nothing is added to the game and nothing is written in it for this (camera.go does write): a second copy of this program, started
 // with the game, reads a few numbers in its memory and draws a small see-through window above it.
 
 import (
@@ -83,7 +83,7 @@ func findCode(b []byte, pattern string) (at []int) {
 	return
 }
 
-type postureAddr struct{ fe, chr uint64 } // from the start of the program
+type postureAddr struct{ fe, chr, params uint64 } // from the start of the program, 0 when not found
 
 // findPosture reads nightreign.exe on disk.
 func findPosture(exe []byte) (a postureAddr, err error) {
@@ -109,6 +109,7 @@ func findPosture(exe []byte) (a postureAddr, err error) {
 		}
 		return
 	}
+	a.params = one(codeParams)
 	if a.fe, a.chr = one(codeFeMan), one(codeChrMan); a.fe == 0 || a.chr == 0 {
 		return a, errors.New("version du jeu inconnue")
 	}

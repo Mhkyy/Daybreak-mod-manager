@@ -297,7 +297,7 @@ func (a *app) routes(token, host string) http.Handler {
 			}
 		}
 		v["darkOwn"], v["darkGame"] = own, gameDark
-		v["posture"] = a.postureView()
+		v["posture"], v["camera"] = a.postureView(), a.cameraView()
 		v["presets"], v["shots"] = a.presetView(), a.shots()
 		v["damage"], v["ailments"] = damageKinds, ailmentKinds
 		if a.weak == nil {
@@ -509,7 +509,7 @@ func (a *app) routes(token, host string) http.Handler {
 		}
 		p, err := a.d.write(a.s, a.raw, a.archiveFile)
 		if err == nil && r.URL.Query().Get("dry") == "" {
-			if err = shellOpen(p); err == nil && (readPosture(a.d.data()).On || readPosture(a.d.data()).Star) {
+			if err = shellOpen(p); err == nil && (readPosture(a.d.data()).On || readPosture(a.d.data()).Star || readCamera(a.d.data()).On) {
 				startPosture(a.d.data())
 			}
 		}
@@ -540,6 +540,7 @@ func (a *app) routes(token, host string) http.Handler {
 	// The page keeps this stream open; when the window is closed the launcher stops too.
 	a.musicRoutes(m)
 	a.postureRoutes(m)
+	a.cameraRoutes(m)
 	a.buildRoutes(m)
 	a.guideRoutes(m)
 	a.progressRoutes(m)

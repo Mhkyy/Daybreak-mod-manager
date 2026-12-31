@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 29 (2026-12-31)
+
+- New: live camera. Height, lowest angle, distance, following and field of view can be changed while the game is running. The camera can stay above the ground against large bosses.
+- Three ready-made views and your own: the F8 key goes from one to the next in game.
+- "Try it in the hub" uses the large boss camera everywhere for ten minutes. Turn it on in Mods; each player chooses for themselves.
+
 ## Version 28 (2026-12-31)
 
 - New: in game, a small gold star next to the name of the bosses added by Daybreak. Turn it on in Mods; each player chooses for themselves.

@@ -22,7 +22,7 @@ Unofficial mod manager and guide for **[Daybreak](https://www.nexusmods.com/elde
 2. Put `Daybreak-Mod-Manager.exe` in the Daybreak folder, next to `mod`, `dll` and `tools`.
 3. Open it. Windows may show a warning the first time, because the program has no Microsoft certificate.
 
-The manager tells you when a new version is out and installs it in one click. Daybreak's files and the game's files are never modified. Your save only changes when you ask for it, with the game closed, after a copy.
+The manager tells you when a new version is out and installs it in one click. Daybreak's files and the game's files are never modified. The optional live camera changes values in the running game's memory, and closing the game undoes it. Your save only changes when you ask for it, with the game closed, after a copy.
 
 Some mods have not been verified in game yet: it says so under their name.
 

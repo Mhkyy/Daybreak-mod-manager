@@ -201,6 +201,8 @@ func runPosture(data string) {
 	if f := user32.NewProc("SetProcessDpiAwarenessContext"); f.Find() == nil {
 		f.Call(^uintptr(3)) // real pixels, on every screen
 	}
+	wanted := func() bool { p := readPosture(data); return p.On || p.Star || readCamera(data).wanted() }
+	os.Remove(filepath.Join(data, "camera.txt"))
 	var pid uint32
 	var base uint64
 	var exe string
@@ -208,7 +210,7 @@ func runPosture(data string) {
 		if pid, base, exe = gameProcess(); pid != 0 {
 			break
 		}
-		if p := readPosture(data); time.Now().After(end) || !p.On && !p.Star {
+		if time.Now().After(end) || !wanted() {
 			return
 		}
 	}
@@ -221,14 +223,14 @@ func runPosture(data string) {
 	at, err := findPosture(b)
 	b = nil
 	if t := os.Getenv("POSTURE_TEST"); t != "" { // tests: a stand-in for the game
-		_, err = fmt.Sscanf(t, "%x,%x", &at.fe, &at.chr)
+		_, err = fmt.Sscanf(t, "%x,%x,%x", &at.fe, &at.chr, &at.params)
 		base = 0
 	}
-	if err != nil {
+	bossBar := err == nil
+	if !bossBar {
 		say("version du jeu inconnue")
-		return
 	}
-	const read, limited, sync = 0x10, 0x1000, 0x100000 // reading only
+	const read, limited, sync = 0x10, 0x1000, 0x100000 // reading only; the camera asks for more, if it is used
 	h, _, _ := kernel32.NewProc("OpenProcess").Call(read|limited|sync, 0, uintptr(pid))
 	if h == 0 {
 		say("accès refusé par Windows")
@@ -240,7 +242,10 @@ func runPosture(data string) {
 		ok, _, _ := rpm.Call(h, uintptr(a), uintptr(unsafe.Pointer(&to[0])), uintptr(len(to)), uintptr(unsafe.Pointer(&n)))
 		return ok != 0 && int(n) == len(to)
 	})
-	say("prête")
+	if bossBar {
+		say("prête")
+	}
+	cam := newCameraTask(data, pid, h, base+at.params, at.params != 0, mem)
 	var bars, stars [feBarCount]*overlay
 	for i := range bars {
 		bars[i], stars[i] = newOverlay(), newOverlay()
@@ -271,7 +276,7 @@ func runPosture(data string) {
 		dt := min(.2, now.Sub(last).Seconds())
 		last = now
 		if now.Sub(setAt) > time.Second {
-			if set, setAt = readPosture(data), now; !set.On && !set.Star {
+			if set, setAt = readPosture(data), now; !set.On && !set.Star && cam.idle() {
 				return
 			}
 			for i := range bars { // stay above the game after a switch of window
@@ -279,6 +284,10 @@ func runPosture(data string) {
 			}
 		}
 		game, front := gameWindow(pid)
+		cam.step(now, front)
+		if !bossBar {
+			continue
+		}
 		slots := mem.bossBars(base + at.fe)
 		for i, bar := range slots {
 			fill, show := 0.0, false
@@ -327,5 +336,88 @@ func runPosture(data string) {
 				bars[i].hide()
 			}
 		}
+	}
+}
+
+// cameraTask keeps the camera of the running game on the chosen settings, and watches the F8 key.
+type cameraTask struct {
+	data    string
+	pid     uint32
+	game    uintptr // reading only
+	live    liveCamera
+	found   bool
+	opened  bool
+	set     cameraSet
+	at      time.Time
+	down    bool
+	changed bool // the game has our values
+	said    string
+}
+
+func newCameraTask(data string, pid uint32, game uintptr, params uint64, found bool, mem memory) *cameraTask {
+	t := &cameraTask{data: data, pid: pid, game: game, found: found, set: readCamera(data)}
+	var made, x, y, z syscall.Filetime
+	kernel32.NewProc("GetProcessTimes").Call(game, uintptr(unsafe.Pointer(&made)), uintptr(unsafe.Pointer(&x)), uintptr(unsafe.Pointer(&y)), uintptr(unsafe.Pointer(&z)))
+	t.live = liveCamera{read: mem, params: params, file: filepath.Join(data, "camera_game.json"), game: fmt.Sprint(pid, "-", made.Nanoseconds())}
+	// a camera left by a previous helper of the same game is put back, even if nothing is wanted now
+	t.changed = t.live.noted()
+	return t
+}
+
+func (t *cameraTask) say(s string) {
+	if s != t.said {
+		t.said = s
+		os.WriteFile(filepath.Join(t.data, "camera.txt"), []byte(s), 0644)
+	}
+}
+
+func (t *cameraTask) idle() bool { return !t.set.wanted() && (!t.changed || t.live.fault) }
+
+func (t *cameraTask) step(now time.Time, front bool) {
+	k, _, _ := user32.NewProc("GetAsyncKeyState").Call(0x77 /* F8 */)
+	down := k&0x8000 != 0
+	if down && !t.down && front && t.set.On {
+		nextView(t.data)
+		t.at = time.Time{}
+	}
+	t.down = down
+	if now.Sub(t.at) < 300*time.Millisecond {
+		return
+	}
+	t.at, t.set = now, readCamera(t.data)
+	if !t.set.wanted() && !t.changed {
+		return
+	}
+	if !t.found {
+		t.live.fault = true
+		t.say("version du jeu inconnue")
+		return
+	}
+	if !t.opened {
+		t.opened = true
+		const operation, write = 0x8, 0x20
+		h, _, _ := kernel32.NewProc("OpenProcess").Call(operation|write, 0, uintptr(t.pid))
+		wpm := kernel32.NewProc("WriteProcessMemory")
+		t.live.write = func(a uint64, b []byte) bool {
+			var n uintptr
+			ok, _, _ := wpm.Call(h, uintptr(a), uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), uintptr(unsafe.Pointer(&n)))
+			return ok != 0 && int(n) == len(b)
+		}
+		if h == 0 {
+			t.live.fault = true
+			t.say("accès refusé par Windows")
+			return
+		}
+		t.live.base = cameraBase(filepath.Dir(t.data))
+	}
+	switch ok := t.live.apply(t.set); {
+	case ok && t.set.wanted():
+		t.changed = true
+		t.say("appliquée")
+	case ok:
+		t.changed = false
+		t.say("remise d'origine")
+	case t.live.fault:
+		t.say("table non reconnue, rien n'est changé")
 	}
 }
